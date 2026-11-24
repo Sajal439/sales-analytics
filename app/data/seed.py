@@ -104,6 +104,112 @@ def _import_real_data(db, file_path: str):
     print("✅ Real data import logic scaffolded.")
 
 
+def seed_synthetic_for_tenant(
+    db,
+    tenant_id: int,
+    clear_existing: bool = False,
+    days: int = 540,
+) -> dict:
+    """Generate ~18 months of realistic synthetic sales data for a specific tenant."""
+    if clear_existing:
+        db.query(Sale).filter(Sale.tenant_id == tenant_id).delete()
+        db.flush()
+
+    # --- Categories & Products ---
+    existing_cats = {c.name: c for c in db.query(Category).filter(Category.tenant_id == tenant_id).all()}
+    existing_prods = {p.sku: p for p in db.query(Product).filter(Product.tenant_id == tenant_id).all()}
+
+    products_by_id: list[tuple[Product, float]] = []
+
+    for cat_name, items in CATEGORIES_AND_PRODUCTS.items():
+        category = existing_cats.get(cat_name)
+        if not category:
+            category = Category(name=cat_name, tenant_id=tenant_id)
+            db.add(category)
+            db.flush()
+            existing_cats[cat_name] = category
+
+        for prod_name, sku, price in items:
+            product = existing_prods.get(sku)
+            if not product:
+                product = Product(
+                    name=prod_name,
+                    sku=sku,
+                    category_id=category.id,
+                    tenant_id=tenant_id,
+                    unit_price=price,
+                    current_stock=random.choice([0, 6, 12, 18, 28, 42]),
+                )
+                db.add(product)
+                db.flush()
+                existing_prods[sku] = product
+            products_by_id.append((product, price))
+
+    # --- Sales data: ~18 months ---
+    end_date = datetime.now(timezone.utc).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    start_date = end_date - timedelta(days=days)
+
+    total_sales = 0
+    current_day = start_date
+
+    # Gradual growth: base volume increases ~0.15% per day
+    base_daily_orders = 15
+    growth_per_day = 0.0015
+
+    while current_day <= end_date:
+        days_elapsed = (current_day - start_date).days
+
+        # Daily order volume with trend, seasonal, and weekend effects
+        trend_factor = 1 + (growth_per_day * days_elapsed)
+        seasonal = _seasonal_multiplier(current_day)
+        weekend = _weekend_multiplier(current_day)
+
+        num_orders = int(
+            base_daily_orders * trend_factor * seasonal * weekend
+            + random.gauss(0, 2)
+        )
+        num_orders = max(num_orders, 3)  # at least a few sales per day
+
+        for _ in range(num_orders):
+            product, price = random.choice(products_by_id)
+            quantity = random.choices(
+                [1, 2, 3, 4, 5],
+                weights=[40, 30, 15, 10, 5],
+                k=1,
+            )[0]
+
+            # Add small price variation (±5%)
+            effective_price = price * random.uniform(0.95, 1.05)
+            total_amount = round(quantity * effective_price, 2)
+
+            sale = Sale(
+                product_id=product.id,
+                tenant_id=tenant_id,
+                quantity=quantity,
+                total_amount=total_amount,
+                region=random.choice(REGIONS),
+                sale_date=current_day + timedelta(
+                    hours=random.randint(8, 20),
+                    minutes=random.randint(0, 59),
+                ),
+            )
+            db.add(sale)
+            total_sales += 1
+
+        current_day += timedelta(days=1)
+
+    db.commit()
+    return {
+        "status": "success",
+        "message": f"Successfully seeded {total_sales:,} synthetic sales transactions.",
+        "total_sales": total_sales,
+        "categories_count": len(CATEGORIES_AND_PRODUCTS),
+        "products_count": len(products_by_id),
+    }
+
+
 def seed(source: str = "synthetic", file_path: str | None = None):
     """Main seeding function."""
     # Create tables
@@ -125,98 +231,24 @@ def seed(source: str = "synthetic", file_path: str | None = None):
             return
 
         # --- Demo user (Tenant) ---
-        demo_user = User(
-            username="demo",
-            hashed_password=hash_password("demo1234"),
-        )
-        db.add(demo_user)
-        db.flush()
-
-        # --- Categories & Products ---
-        products_by_id: list[tuple[Product, float]] = []
-
-        for cat_name, items in CATEGORIES_AND_PRODUCTS.items():
-            category = Category(name=cat_name, tenant_id=demo_user.id)
-            db.add(category)
-            db.flush()  # get category.id
-
-            for prod_name, sku, price in items:
-                product = Product(
-                    name=prod_name,
-                    sku=sku,
-                    category_id=category.id,
-                    tenant_id=demo_user.id,
-                    unit_price=price,
-                )
-                db.add(product)
-                db.flush()
-                products_by_id.append((product, price))
-
-        # Demo user is created above
-
-        # --- Sales data: ~18 months ---
-        end_date = datetime.now(timezone.utc).replace(
-            hour=0, minute=0, second=0, microsecond=0
-        )
-        start_date = end_date - timedelta(days=540)  # ~18 months
-
-        total_sales = 0
-        current_day = start_date
-
-        # Gradual growth: base volume increases ~0.15% per day
-        base_daily_orders = 15
-        growth_per_day = 0.0015
-
-        while current_day <= end_date:
-            days_elapsed = (current_day - start_date).days
-
-            # Daily order volume with trend, seasonal, and weekend effects
-            trend_factor = 1 + (growth_per_day * days_elapsed)
-            seasonal = _seasonal_multiplier(current_day)
-            weekend = _weekend_multiplier(current_day)
-
-            num_orders = int(
-                base_daily_orders * trend_factor * seasonal * weekend
-                + random.gauss(0, 2)
+        demo_user = db.query(User).filter(User.username == "demo").first()
+        if not demo_user:
+            demo_user = User(
+                username="demo",
+                hashed_password=hash_password("demo1234"),
             )
-            num_orders = max(num_orders, 3)  # at least a few sales per day
+            db.add(demo_user)
+            db.flush()
 
-            for _ in range(num_orders):
-                product, price = random.choice(products_by_id)
-                quantity = random.choices(
-                    [1, 2, 3, 4, 5],
-                    weights=[40, 30, 15, 10, 5],
-                    k=1,
-                )[0]
-
-                # Add small price variation (±5%)
-                effective_price = price * random.uniform(0.95, 1.05)
-                total_amount = round(quantity * effective_price, 2)
-
-                sale = Sale(
-                    product_id=product.id,
-                    tenant_id=demo_user.id,
-                    quantity=quantity,
-                    total_amount=total_amount,
-                    region=random.choice(REGIONS),
-                    sale_date=current_day + timedelta(
-                        hours=random.randint(8, 20),
-                        minutes=random.randint(0, 59),
-                    ),
-                )
-                db.add(sale)
-                total_sales += 1
-
-            current_day += timedelta(days=1)
-
-        db.commit()
-        print(f"✅ Seeded {len(CATEGORIES_AND_PRODUCTS)} categories, "
-              f"{sum(len(v) for v in CATEGORIES_AND_PRODUCTS.values())} products, "
-              f"and {total_sales:,} sales transactions.")
+        res = seed_synthetic_for_tenant(db, demo_user.id)
+        print(f"✅ Seeded {res['categories_count']} categories, "
+              f"{res['products_count']} products, "
+              f"and {res['total_sales']:,} sales transactions.")
         print("👤 Demo user: username=demo, password=demo1234")
 
     finally:
         db.close()
+
 
 
 if __name__ == "__main__":

@@ -3,86 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sales Analytics Dashboard</title>
+    <title>Retail Demand Forecasting & Inventory Optimization Engine</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/styles.css?v=4">
 </head>
 <body class="dark-theme">
     
     <!-- Loading Overlay -->
     <div id="loading-overlay" class="loading-overlay">
         <div class="spinner"></div>
-        <p>Authenticating & Fetching Data...</p>
+        <p id="loading-text">Authenticating & Fetching Analytics...</p>
     </div>
 
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
     <div class="dashboard-container">
-        <!-- Sidebar / Header area -->
+        <!-- Top Nav -->
         <header class="top-nav">
             <div class="logo">
-                <div class="logo-icon"></div>
-                <h1>Sales Analyzer</h1>
+                <div class="logo-icon">📈</div>
+                <div class="logo-text">
+                    <h1>Retail Demand & Inventory Intelligence Engine</h1>
+                    <p>Machine Learning Time-Series Forecaster · Statistical Safety Buffers · Supply Chain Planner</p>
+                </div>
             </div>
+
+            <!-- Time Range Filters -->
+            <div class="filter-group">
+                <button class="filter-btn" data-days="7">7D</button>
+                <button class="filter-btn active" data-days="30">30D</button>
+                <button class="filter-btn" data-days="90">90D</button>
+                <button class="filter-btn" data-days="180">180D</button>
+                <button class="filter-btn" data-days="365">1Y</button>
+            </div>
+
+            <!-- Header Action Controls -->
             <div class="nav-controls">
-                <span id="tenant-status" class="status-badge"><span class="dot"></span>Live Demo</span>
+                <button id="btn-open-csv" class="btn btn-secondary" title="Import Custom CSV or Seed Synthetic Data">
+                    <span>📥 Seed / Upload CSV</span>
+                </button>
+                <button id="btn-open-guide" class="btn btn-purple" title="Open Viva Architecture & Formulas Guide">
+                    <span>🎓 Viva Presentation Guide</span>
+                </button>
+                <span id="tenant-status" class="status-badge">
+                    <span class="dot"></span>System Operational · v1.0
+                </span>
             </div>
         </header>
+
+        <!-- Quick Navigation Jump Bar -->
+        <nav class="quick-nav-bar">
+            <a href="#section-analytics" class="quick-nav-link">📊 Module 1: Descriptive Analytics</a>
+            <a href="#section-forecasting" class="quick-nav-link">🔮 Module 2: Demand Forecasting</a>
+            <a href="#section-ml-engine" class="quick-nav-link">🤖 Module 3: Model Tournament</a>
+            <a href="#section-inventory" class="quick-nav-link">📦 Module 4: Inventory Replenishment</a>
+        </nav>
+
+        <!-- ============================================================= -->
+        <!-- MODULE 1: DESCRIPTIVE SALES ANALYTICS & STORE KPIS            -->
+        <!-- ============================================================= -->
+        <div class="section-title-wrap" id="section-analytics">
+            <span class="module-badge">MODULE 1</span>
+            <h2 class="section-title">Descriptive Sales Analytics & Store Performance</h2>
+        </div>
 
         <!-- KPI Cards -->
         <section class="kpi-grid">
             <div class="kpi-card glass">
-                <span class="kpi-label">Total Revenue (30d)</span>
+                <span id="label-revenue" class="kpi-label">Total Revenue (30d)</span>
                 <h2 id="kpi-revenue" class="kpi-value">--</h2>
                 <span id="kpi-growth" class="kpi-trend">--</span>
             </div>
             <div class="kpi-card glass">
                 <span class="kpi-label">Total Orders</span>
                 <h2 id="kpi-orders" class="kpi-value">--</h2>
+                <span id="kpi-order-sub" class="kpi-trend" style="color:var(--text-secondary)">Transactions recorded</span>
             </div>
             <div class="kpi-card glass">
                 <span class="kpi-label">Top Category</span>
                 <h2 id="kpi-category" class="kpi-value text-gradient">--</h2>
+                <span class="kpi-trend" style="color:var(--text-secondary)">Highest category volume share</span>
             </div>
             <div class="kpi-card glass">
-                <span class="kpi-label">Top Product</span>
-                <h2 id="kpi-product" class="kpi-value text-gradient">--</h2>
+                <span class="kpi-label">Top Selling SKU</span>
+                <h2 id="kpi-product" class="kpi-value text-gradient-purple">--</h2>
+                <span class="kpi-trend" style="color:var(--text-secondary)">Highest revenue product</span>
             </div>
         </section>
 
-        <!-- Main Content Area -->
+        <!-- Main Content Area: Charts & Lists -->
         <div class="content-grid">
             
-            <!-- Left Column: Charts -->
-            <div class="charts-column">
-                <div class="card glass chart-card">
-                    <div class="card-header">
-                        <h3>Revenue & Forecast Trend</h3>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="revenueChart"></canvas>
-                    </div>
+            <!-- Category Revenue Share Chart -->
+            <div class="card glass chart-card">
+                <div class="card-header">
+                    <h3><span>🍩 Category Revenue Share</span></h3>
+                    <span style="font-size:0.75rem; color:var(--text-secondary);">Sales distribution by retail category</span>
                 </div>
-                
-                <div class="card glass chart-card">
-                    <div class="card-header">
-                        <h3>Category Breakdown</h3>
-                    </div>
-                    <div class="chart-container donut-container">
-                        <canvas id="categoryChart"></canvas>
-                    </div>
+                <div class="chart-container donut-container">
+                    <canvas id="categoryChart"></canvas>
                 </div>
             </div>
 
-            <!-- Right Column: Lists -->
+            <!-- Top Selling & Slow Moving Lists -->
             <div class="lists-column">
                 <div class="card glass">
                     <div class="card-header">
-                        <h3>Top Products</h3>
+                        <h3><span>🏆 Top Selling Products</span></h3>
+                        <span class="model-pill">Ranked by revenue</span>
                     </div>
                     <ul id="top-products-list" class="item-list">
                         <!-- Populated by JS -->
@@ -91,7 +126,7 @@
 
                 <div class="card glass">
                     <div class="card-header">
-                        <h3>Dead / Slow Stock</h3>
+                        <h3><span>⚠️ Dead & Slow-Moving Stock</span></h3>
                         <span class="badge-danger">Action Needed</span>
                     </div>
                     <ul id="slow-products-list" class="item-list">
@@ -100,9 +135,362 @@
                 </div>
             </div>
         </div>
+
+        <!-- ============================================================= -->
+        <!-- MODULE 2: MACHINE LEARNING DEMAND FORECASTING                 -->
+        <!-- ============================================================= -->
+        <div class="section-title-wrap" id="section-forecasting" style="margin-top:2.25rem;">
+            <span class="module-badge module-badge-purple">MODULE 2</span>
+            <h2 class="section-title">Predictive Demand Forecasting & Statistical Confidence Bands</h2>
+        </div>
+
+        <div class="card glass chart-card">
+            <div class="card-header">
+                <div>
+                    <h3>
+                        <span>📈 Revenue & Demand Trend</span>
+                        <span id="forecast-status" class="model-pill" style="display:none;"></span>
+                    </h3>
+                    <p style="font-size:0.8125rem; color:var(--text-secondary); margin-top:2px;">
+                        Interactive historical sales curve with multi-model predictive overlays and 95% confidence intervals
+                    </p>
+                </div>
+                <div class="chart-controls">
+                    <button id="btn-toggle-ml-forecast" class="btn-toggle active-blue" title="Toggle Scikit-Learn Ensemble ML Forecast">
+                        <span>🔮 ML Forecast</span>
+                    </button>
+                    <button id="btn-toggle-forecast" class="btn-toggle" title="Toggle Prophet/Holt-Winters Statistical Forecast">
+                        <span>📈 Prophet / HW</span>
+                    </button>
+                    <button id="btn-toggle-anomalies" class="btn-toggle" title="Highlight Statistical Spikes (>2σ)">
+                        <span>⚠️ Anomalies</span>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+            <!-- Multi-Format Forecast Presentation (Visual / Language / Table) -->
+            <div id="forecast-presentation-box" class="forecast-presentation-box" style="display:none; margin-top:1.25rem; border-top:1px solid var(--card-border); padding-top:1rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:8px;">
+                    <div class="forecast-tabs">
+                        <button id="tab-btn-summary" class="tab-btn active">📝 Executive Written Brief</button>
+                        <button id="tab-btn-table" class="tab-btn">📋 Daily Breakdown Table</button>
+                    </div>
+                    <span id="forecast-quick-metrics" style="font-size:0.8rem; color:#c084fc; font-weight:600;"></span>
+                </div>
+
+                <!-- View 1: Natural Language Written Brief -->
+                <div id="forecast-summary-view" class="forecast-view-panel">
+                    <div id="forecast-narrative-content" class="narrative-box"></div>
+                </div>
+
+                <!-- View 2: Tabular Breakdown -->
+                <div id="forecast-table-view" class="forecast-view-panel" style="display:none;">
+                    <div class="table-wrapper" style="max-height:240px;">
+                        <table class="preview-table">
+                            <thead>
+                                <tr>
+                                    <th>Date & Day</th>
+                                    <th>Projected Revenue</th>
+                                    <th>Day-over-Day</th>
+                                    <th>95% Confidence Band</th>
+                                    <th>Category / Signal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="forecast-table-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- MODULE 3: MODEL ARCHITECTURE & EVALUATION                     -->
+        <!-- ============================================================= -->
+        <div class="section-title-wrap" id="section-ml-engine" style="margin-top:2.25rem;">
+            <span class="module-badge module-badge-blue">MODULE 3</span>
+            <h2 class="section-title">Machine Learning Engine: Tournament Selection & Feature Weights</h2>
+        </div>
+
+        <section id="ml-hub" class="card glass ml-section">
+            <div class="card-header">
+                <div>
+                    <h3><span>🤖 ML Pipeline: Random Forest vs. Gradient Boosting</span></h3>
+                    <p style="font-size:0.8125rem; color:var(--text-secondary); margin-top:3px;">
+                        Autoregressive Lags ($t-1, t-2, t-7, t-14$), Rolling Windows ($7d, 14d, 28d$), and Cyclical Trigonometric Calendar Signals
+                    </p>
+                </div>
+                <div>
+                    <span id="ml-active-badge" class="model-pill">Status: Loading...</span>
+                </div>
+            </div>
+
+            <div class="ml-hub-grid">
+                <!-- Left: Training Controller -->
+                <div class="ml-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                        <h4 style="font-family:var(--font-heading); font-size:1.05rem;">Chronological Out-of-Sample Holdout</h4>
+                        <span style="font-size:0.75rem; color:var(--text-muted);">Zero Data Leakage</span>
+                    </div>
+
+                    <div class="ml-controls-row">
+                        <div class="slider-group">
+                            <label for="holdout-slider">Holdout Test Days:</label>
+                            <input type="range" id="holdout-slider" min="14" max="60" value="30" step="1">
+                            <span id="holdout-val" class="slider-val">30</span>
+                        </div>
+
+                        <button id="btn-train-ml" class="btn btn-purple">
+                            <span id="train-btn-content">🚀 Retrain ML Models</span>
+                        </button>
+                    </div>
+
+                    <p style="font-size:0.8125rem; color:var(--text-secondary); line-height:1.4;">
+                        Trains candidate models on historical sales, evaluates them strictly on the unseen holdout window, and deploys the winning model artifact.
+                    </p>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-pill">
+                            <div class="metric-pill-label">Winning Model</div>
+                            <div id="metric-model" class="metric-pill-val" style="font-size:0.85rem; color:#c084fc;">--</div>
+                        </div>
+                        <div class="metric-pill">
+                            <div class="metric-pill-label">Holdout MAE</div>
+                            <div id="metric-mae" class="metric-pill-val">--</div>
+                        </div>
+                        <div class="metric-pill">
+                            <div class="metric-pill-label">Holdout RMSE</div>
+                            <div id="metric-rmse" class="metric-pill-val">--</div>
+                        </div>
+                        <div class="metric-pill">
+                            <div class="metric-pill-label">MAPE (%)</div>
+                            <div id="metric-mape" class="metric-pill-val">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Feature Importances -->
+                <div class="ml-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                        <h4 style="font-family:var(--font-heading); font-size:1.05rem;">Top Feature Importances</h4>
+                        <span style="font-size:0.75rem; color:var(--text-muted);">What drives sales volume?</span>
+                    </div>
+
+                    <div id="feature-bars-container" class="feature-bars">
+                        <!-- Populated by JS -->
+                        <p style="color:var(--text-muted); font-size:0.85rem;">Train model to inspect feature weights...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- MODULE 4: INVENTORY REPLENISHMENT & REORDER PLANNER           -->
+        <!-- ============================================================= -->
+        <div class="section-title-wrap" id="section-inventory" style="margin-top:2.25rem;">
+            <span class="module-badge module-badge-green">MODULE 4</span>
+            <h2 class="section-title">Supply Chain Inventory Replenishment & Net Reorder Planner</h2>
+        </div>
+
+        <section id="stock-planner-section" class="card glass ml-section">
+            <div class="card-header">
+                <div>
+                    <h3><span>📦 Automated Reorder Optimization (95% Service Level Buffer)</span></h3>
+                    <p style="font-size:0.8125rem; color:var(--text-secondary); margin-top:2px;">
+                        Formula: <code>Net Reorder Quantity = max(0, (Forecasted Demand + Safety Buffer) - On-Hand Stock)</code>
+                    </p>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="filter-group">
+                        <button class="filter-btn stock-horizon-btn active" data-days="14">14-Day Horizon</button>
+                        <button class="filter-btn stock-horizon-btn" data-days="30">30-Day Horizon</button>
+                    </div>
+                    <button id="btn-refresh-stock" class="btn btn-secondary btn-sm"><span>🔄 Refresh</span></button>
+                </div>
+            </div>
+
+            <!-- Quick Stock KPI Stats -->
+            <div class="metrics-grid" style="margin-bottom:1rem; grid-template-columns: repeat(5, 1fr);">
+                <div class="metric-pill">
+                    <div class="metric-pill-label">Current On-Hand Stock</div>
+                    <div id="stock-on-hand-units" class="metric-pill-val" style="color:#38bdf8;">--</div>
+                    <div id="stock-on-hand-val" style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">--</div>
+                </div>
+                <div class="metric-pill">
+                    <div class="metric-pill-label">Target Stock to Keep</div>
+                    <div id="stock-total-units" class="metric-pill-val" style="color:#c084fc;">--</div>
+                    <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">Demand + 95% Buffer</div>
+                </div>
+                <div class="metric-pill">
+                    <div class="metric-pill-label">Net Reorder Units (To Buy)</div>
+                    <div id="stock-net-reorder" class="metric-pill-val" style="color:#fbbf24;">--</div>
+                    <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">Target - On-Hand</div>
+                </div>
+                <div class="metric-pill">
+                    <div class="metric-pill-label">Reorder Capital Needed</div>
+                    <div id="stock-total-capital" class="metric-pill-val" style="color:#34d399;">--</div>
+                    <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">Budget to Purchase</div>
+                </div>
+                <div class="metric-pill">
+                    <div class="metric-pill-label">Action Alerts</div>
+                    <div id="stock-critical-count" class="metric-pill-val" style="color:#f87171;">--</div>
+                    <div id="stock-dead-sub" style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">--</div>
+                </div>
+            </div>
+
+            <!-- Product Stock Recommendations Table -->
+            <div class="table-wrapper" style="max-height:360px;">
+                <table class="preview-table">
+                    <thead>
+                        <tr>
+                            <th>Product & SKU</th>
+                            <th>Daily Velocity</th>
+                            <th>Forecast Demand</th>
+                            <th>Safety Buffer</th>
+                            <th style="color:#c084fc;">Target Stock</th>
+                            <th style="color:#38bdf8;">On-Hand Stock ✏️</th>
+                            <th style="color:#fbbf24;">Net to Order</th>
+                            <th>Reorder Spend</th>
+                            <th>Restock Action & Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stock-table-tbody">
+                        <tr><td colspan="9" style="text-align:center; color:var(--text-secondary); padding:20px;">Loading stock recommendations...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- CSV Seeding & Data Ingestion Modal                                -->
+    <!-- ================================================================= -->
+    <div id="csv-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h2>Seed Sales Data via CSV</h2>
+                    <p>Upload a custom retail CSV or populate with 18 months of synthetic data</p>
+                </div>
+                <button id="btn-close-modal" class="btn-close">&times;</button>
+            </div>
+
+            <!-- Quick Template & Seeding Row -->
+            <div style="display:flex; gap:10px; margin-bottom:1.25rem; flex-wrap:wrap;">
+                <a href="/sample-csv" download="sales_sample_template.csv" class="btn btn-secondary btn-sm" style="flex:1;">
+                    <span>📄 Download Sample CSV Template</span>
+                </a>
+                <button id="btn-seed-synthetic" class="btn btn-secondary btn-sm" style="flex:1;">
+                    <span>🎲 Reset & Seed Synthetic Data</span>
+                </button>
+            </div>
+
+            <!-- Drag and drop zone -->
+            <div id="dropzone" class="dropzone">
+                <input type="file" id="csv-file-input" accept=".csv" style="display:none;">
+                <div class="dropzone-icon">📁</div>
+                <p>Drag & drop your <strong>.csv</strong> file here, or <span class="highlight">browse</span></p>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">
+                    Required columns: <code>sale_date</code>, <code>product_name</code>, <code>sku</code>, <code>category</code>, <code>quantity</code>, <code>total_amount</code>, <code>region</code>
+                </p>
+            </div>
+
+            <!-- File Selected Status -->
+            <div id="file-details" class="file-details">
+                <div class="file-info">
+                    <span style="font-size:1.2rem;">📊</span>
+                    <div>
+                        <div id="selected-filename" style="font-weight:600;">sales.csv</div>
+                        <div id="selected-filesize" style="font-size:0.75rem; color:var(--text-secondary);">--</div>
+                    </div>
+                </div>
+                <button id="btn-clear-file" class="btn btn-secondary btn-sm">Clear</button>
+            </div>
+
+            <!-- Preview Table -->
+            <div id="preview-container" class="preview-container">
+                <h4>Preview of First 5 Transactions:</h4>
+                <div class="table-wrapper">
+                    <table class="preview-table">
+                        <thead id="preview-thead"></thead>
+                        <tbody id="preview-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="modal-actions">
+                <button id="btn-cancel-modal" class="btn btn-secondary">Cancel</button>
+                <button id="btn-upload-csv" class="btn btn-primary" disabled>
+                    <span id="upload-btn-content">⬆️ Import CSV Transactions</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIVA PRESENTATION GUIDE MODAL                                     -->
+    <!-- ================================================================= -->
+    <div id="guide-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width:720px; max-height:85vh; overflow-y:auto;">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h2>🎓 Viva Project Defense Guide</h2>
+                    <p>Architecture, Mathematical Foundations & 4-Step Live Demo Script</p>
+                </div>
+                <button id="btn-close-guide" class="btn-close">&times;</button>
+            </div>
+
+            <div class="guide-card-section">
+                <h4>🏛️ 1. Project Architecture</h4>
+                <p>
+                    <strong>Backend:</strong> FastAPI, SQLAlchemy 2.0 ORM, SQLite (local) / PostgreSQL (production), JWT security.<br>
+                    <strong>Machine Learning Engine:</strong> Scikit-Learn (Random Forest & Gradient Boosting Regressors), Prophet, Statsmodels (Holt-Winters).<br>
+                    <strong>Frontend:</strong> Responsive Glassmorphism Dashboard built with HTML5, CSS3, Vanilla ES6 JavaScript, and Chart.js.
+                </p>
+            </div>
+
+            <div class="guide-card-section">
+                <h4>📐 2. Mathematical Formulations</h4>
+                <ul>
+                    <li>
+                        <strong>Chronological Feature Matrix:</strong> Autoregressive Lags ($t-1, t-2, t-7, t-14$), Rolling Windows ($7d, 14d, 28d$ means & volatility), and Cyclical Trigonometric Calendar Signals ($\sin, \cos$ of Day-of-Week and Month).
+                    </li>
+                    <li>
+                        <strong>Out-of-Sample Holdout Metrics:</strong> Evaluated using $R^2$, $\text{MAE} = \frac{1}{n}\sum |y - \hat{y}|$, $\text{RMSE} = \sqrt{\frac{1}{n}\sum (y - \hat{y})^2}$, and $\text{MAPE}$.
+                    </li>
+                    <li>
+                        <strong>Inventory Safety Buffer (95% Service Level):</strong>
+                        <code>Buffer = ceil(1.65 * std_dev * sqrt(Horizon))</code>
+                    </li>
+                    <li>
+                        <strong>Net Purchase Reorder Equation:</strong>
+                        <code>Net Units to Buy = max(0, (Forecast Demand + Safety Buffer) - Current On-Hand Stock)</code>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="guide-card-section">
+                <h4>🎯 3. Live 4-Step Viva Demonstration Walkthrough</h4>
+                <ul>
+                    <li><strong>Step 1:</strong> Filter time range (<code>30D</code> $\to$ <code>90D</code>) to explain historical sales baseline, seasonal lift, and category revenue share.</li>
+                    <li><strong>Step 2:</strong> Toggle <code>🔮 ML Forecast</code> to showcase recursive forward demand forecasting with 95% confidence bands and the synthesized <strong>Written Executive Brief</strong>.</li>
+                    <li><strong>Step 3:</strong> In Module 3, adjust the holdout slider and click <code>🚀 Retrain ML Models</code> to show the model tournament and animated feature weights.</li>
+                    <li><strong>Step 4:</strong> In Module 4, highlight on-hand stock and edit a product's on-hand quantity inline (<code>✏️</code>) to demonstrate instant recalculation of net purchase orders!</li>
+                </ul>
+            </div>
+
+            <div class="modal-actions" style="justify-content:flex-end;">
+                <button id="btn-close-guide-footer" class="btn btn-primary">Close Guide</button>
+            </div>
+        </div>
     </div>
 
     <!-- Custom JS -->
-    <script src="/static/js/main.js"></script>
+    <script src="/static/js/main.js?v=4"></script>
 </body>
 </html>

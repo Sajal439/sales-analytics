@@ -162,7 +162,7 @@ def get_ai_insights(
         client = genai.Client(api_key=api_key)
         prompt = _build_prompt(context)
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model="gemini-3.8-flash",
             contents=prompt,
         )
         narrative = response.text.strip()

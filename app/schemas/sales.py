@@ -54,3 +54,13 @@ class SaleCreate(BaseModel):
 class IngestRequest(BaseModel):
     """Payload for batch ingesting sales."""
     sales: list[SaleCreate]
+
+
+class CSVUploadResponse(BaseModel):
+    """Response after CSV upload and seeding."""
+    status: str
+    message: str
+    rows_imported: int
+    categories_created: int
+    products_created: int
+

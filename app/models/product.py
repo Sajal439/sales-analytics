@@ -17,6 +17,7 @@ class Product(Base):
         Integer, ForeignKey("categories.id"), nullable=False
     )
     unit_price: Mapped[float] = mapped_column(Float, nullable=False)
+    current_stock: Mapped[int] = mapped_column(Integer, default=20, nullable=False)
 
     # Relationships
     category = relationship("Category", back_populates="products")

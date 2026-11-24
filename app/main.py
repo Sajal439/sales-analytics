@@ -17,7 +17,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from app.core.config import settings
 from app.core.database import Base, engine
-from app.routers import analytics, auth, forecast, health, sales, ai_insights
+from app.routers import analytics, auth, forecast, health, sales, ai_insights, ml
 from app.routers.auth import limiter
 
 # ---------------------------------------------------------------------------
@@ -97,6 +97,7 @@ app.include_router(analytics.router)
 app.include_router(forecast.router)
 app.include_router(sales.router)
 app.include_router(ai_insights.router)
+app.include_router(ml.router)
 
 
 # ---------------------------------------------------------------------------
@@ -107,7 +108,11 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 @app.get("/", include_in_schema=False)
 async def serve_dashboard():
-    return FileResponse("app/static/index.html")
+    response = FileResponse("app/static/index.html")
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
 
 
 # ---------------------------------------------------------------------------
@@ -124,8 +129,16 @@ def on_startup():
     if settings.DATABASE_URL.startswith("sqlite"):
         # Import models so Base.metadata knows about them
         import app.models  # noqa: F401
+        from sqlalchemy import text
 
         Base.metadata.create_all(bind=engine)
+        # Ensure current_stock column exists for existing SQLite tables
+        try:
+            with engine.connect() as conn:
+                conn.execute(text("ALTER TABLE products ADD COLUMN current_stock INTEGER NOT NULL DEFAULT 20"))
+                conn.commit()
+        except Exception:
+            pass
         logger.info("SQLite tables created (dev mode)")
     else:
         logger.info(
