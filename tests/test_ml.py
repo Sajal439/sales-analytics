@@ -10,6 +10,14 @@ from app.models.product import Product
 from app.models.sale import Sale
 
 
+@pytest.fixture(autouse=True)
+def isolate_test_model_file(monkeypatch, tmp_path):
+    """Ensure pytest tests never overwrite the development/demo model file on disk."""
+    test_file = tmp_path / "test_sales_ml_model.joblib"
+    monkeypatch.setattr("app.services.ml_prediction.MODEL_FILE", test_file)
+    yield
+
+
 @pytest.fixture()
 def ml_db(db, test_user):
     """Seed sufficient historical data (60 days) to train the ML model."""

@@ -347,7 +347,11 @@ async function toggleMLForecast() {
         if (btnStat) btnStat.classList.remove('active');
 
         if (statusPill) {
-            statusPill.textContent = `Model: ${res.model_type} (MAE: $${res.metrics?.mae || 'N/A'})`;
+            const maeVal = res.metrics?.mae;
+            const maeStr = (maeVal !== undefined && maeVal !== null && !isNaN(maeVal)) 
+                ? `$${Math.round(Number(maeVal)).toLocaleString()}` 
+                : 'Active';
+            statusPill.textContent = `Model: ${res.model_type} (Holdout MAE: ${maeStr})`;
             statusPill.style.display = 'inline-block';
         }
 
@@ -824,7 +828,7 @@ function initCSVModal() {
                 showToast(`Seeding failed: ${err.message}`, 'error');
             } finally {
                 btnSeedSynthetic.disabled = false;
-                btnSeedSynthetic.innerHTML = '<span>🎲 Reset & Seed Synthetic Data</span>';
+                btnSeedSynthetic.innerHTML = '<span>🔄 Load Sample Store Dataset</span>';
             }
         });
     }
@@ -891,38 +895,6 @@ function clearSelectedFile() {
 
     const btnUpload = getEl('btn-upload-csv');
     if (btnUpload) btnUpload.disabled = true;
-}
-
-// 9b. Viva Presentation Guide Modal
-function initGuideModal() {
-    const modal = getEl('guide-modal');
-    const btnOpen = getEl('btn-open-guide');
-    const btnClose = getEl('btn-close-guide');
-    const btnCloseFooter = getEl('btn-close-guide-footer');
-
-    const openModal = () => {
-        if (modal) {
-            modal.classList.add('open');
-            modal.style.display = 'flex';
-        }
-    };
-
-    const closeModal = () => {
-        if (modal) {
-            modal.classList.remove('open');
-            setTimeout(() => { modal.style.display = 'none'; }, 200);
-        }
-    };
-
-    if (btnOpen) btnOpen.addEventListener('click', openModal);
-    if (btnClose) btnClose.addEventListener('click', closeModal);
-    if (btnCloseFooter) btnCloseFooter.addEventListener('click', closeModal);
-
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
-        });
-    }
 }
 
 // 10. Load Dashboard for Selected Time Range
@@ -1020,17 +992,8 @@ function setupEvents() {
     const btnAi = getEl('btn-generate-ai');
     if (btnAi) btnAi.addEventListener('click', generateAIInsights);
 
-    // CSV & Guide Modals
+    // CSV Modal
     initCSVModal();
-    initGuideModal();
-
-    // Quick Navigation Bar Highlights
-    document.querySelectorAll('.quick-nav-link').forEach(link => {
-        link.addEventListener('click', (e) => {
-            document.querySelectorAll('.quick-nav-link').forEach(l => l.classList.remove('active'));
-            e.currentTarget.classList.add('active');
-        });
-    });
 
     // Stock Recommendation Horizon Buttons
     const stockBtns = document.querySelectorAll('.stock-horizon-btn');
@@ -1042,11 +1005,6 @@ function setupEvents() {
             loadStockRecommendations(days);
         });
     });
-
-    const btnRefreshStock = getEl('btn-refresh-stock');
-    if (btnRefreshStock) {
-        btnRefreshStock.addEventListener('click', () => loadStockRecommendations(currentStockHorizon));
-    }
 }
 
 let currentStockHorizon = 14;

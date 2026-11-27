@@ -250,15 +250,44 @@ def train_sales_model(
     }
 
 
+def _is_bundle_stale(bundle: dict, db: Session, tenant_id: int) -> bool:
+    """Check if the cached model artifact is invalid, for another tenant, or mismatched in scale."""
+    if not isinstance(bundle, dict):
+        return True
+    if bundle.get("tenant_id") != tenant_id:
+        return True
+
+    df = _get_daily_sales(db, tenant_id)
+    if df.empty:
+        return False
+
+    db_days = len(df)
+    model_days = bundle.get("total_days_in_dataset", 0)
+    # If the database has 500 days but the cached model was trained on 60 days (e.g. from tests)
+    if abs(db_days - model_days) > 15:
+        return True
+
+    # Scale check: if recent DB average is > $1000 but the model was trained on tiny test numbers
+    recent_db_avg = float(df["y"].tail(14).mean())
+    test_rmse = float(bundle.get("test_rmse", 0.0) or 0.0)
+    if recent_db_avg > 1000 and test_rmse < 5.0:
+        return True
+
+    return False
+
+
 def get_or_train_model(db: Session, tenant_id: int) -> dict:
-    """Load existing model bundle or train a new one if not yet present."""
+    """Load existing model bundle or train a new one if not yet present or stale."""
     if MODEL_FILE.exists():
         try:
-            return joblib.load(MODEL_FILE)
+            bundle = joblib.load(MODEL_FILE)
+            if not _is_bundle_stale(bundle, db, tenant_id):
+                return bundle
+            logger.info("Cached ML model is stale or scale-mismatched. Automatically retraining on current sales data...")
         except Exception as e:
             logger.warning("Could not load existing ML model (%s), retraining...", e)
 
-    train_res = train_sales_model(db, tenant_id)
+    train_sales_model(db, tenant_id)
     return joblib.load(MODEL_FILE)
 
 

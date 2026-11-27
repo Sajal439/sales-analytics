@@ -46,25 +46,14 @@
 
             <!-- Header Action Controls -->
             <div class="nav-controls">
-                <button id="btn-open-csv" class="btn btn-secondary" title="Import Custom CSV or Seed Synthetic Data">
-                    <span>📥 Seed / Upload CSV</span>
-                </button>
-                <button id="btn-open-guide" class="btn btn-purple" title="Open Viva Architecture & Formulas Guide">
-                    <span>🎓 Viva Presentation Guide</span>
+                <button id="btn-open-csv" class="btn btn-secondary" title="Import Sales CSV">
+                    <span>📥 Import Sales CSV</span>
                 </button>
                 <span id="tenant-status" class="status-badge">
                     <span class="dot"></span>System Operational · v1.0
                 </span>
             </div>
         </header>
-
-        <!-- Quick Navigation Jump Bar -->
-        <nav class="quick-nav-bar">
-            <a href="#section-analytics" class="quick-nav-link">📊 Module 1: Descriptive Analytics</a>
-            <a href="#section-forecasting" class="quick-nav-link">🔮 Module 2: Demand Forecasting</a>
-            <a href="#section-ml-engine" class="quick-nav-link">🤖 Module 3: Model Tournament</a>
-            <a href="#section-inventory" class="quick-nav-link">📦 Module 4: Inventory Replenishment</a>
-        </nav>
 
         <!-- ============================================================= -->
         <!-- MODULE 1: DESCRIPTIVE SALES ANALYTICS & STORE KPIS            -->
@@ -308,7 +297,6 @@
                         <button class="filter-btn stock-horizon-btn active" data-days="14">14-Day Horizon</button>
                         <button class="filter-btn stock-horizon-btn" data-days="30">30-Day Horizon</button>
                     </div>
-                    <button id="btn-refresh-stock" class="btn btn-secondary btn-sm"><span>🔄 Refresh</span></button>
                 </div>
             </div>
 
@@ -374,18 +362,18 @@
             <div class="modal-header">
                 <div class="modal-title">
                     <h2>Seed Sales Data via CSV</h2>
-                    <p>Upload a custom retail CSV or populate with 18 months of synthetic data</p>
+                    <p>Upload a custom retail CSV or load standard retail store transactions</p>
                 </div>
                 <button id="btn-close-modal" class="btn-close">&times;</button>
             </div>
 
-            <!-- Quick Template & Seeding Row -->
+            <!-- Quick Template Row -->
             <div style="display:flex; gap:10px; margin-bottom:1.25rem; flex-wrap:wrap;">
                 <a href="/sample-csv" download="sales_sample_template.csv" class="btn btn-secondary btn-sm" style="flex:1;">
                     <span>📄 Download Sample CSV Template</span>
                 </a>
                 <button id="btn-seed-synthetic" class="btn btn-secondary btn-sm" style="flex:1;">
-                    <span>🎲 Reset & Seed Synthetic Data</span>
+                    <span>🔄 Load Sample Store Dataset</span>
                 </button>
             </div>
 
@@ -432,65 +420,7 @@
         </div>
     </div>
 
-    <!-- ================================================================= -->
-    <!-- VIVA PRESENTATION GUIDE MODAL                                     -->
-    <!-- ================================================================= -->
-    <div id="guide-modal" class="modal-overlay">
-        <div class="modal-card" style="max-width:720px; max-height:85vh; overflow-y:auto;">
-            <div class="modal-header">
-                <div class="modal-title">
-                    <h2>🎓 Viva Project Defense Guide</h2>
-                    <p>Architecture, Mathematical Foundations & 4-Step Live Demo Script</p>
-                </div>
-                <button id="btn-close-guide" class="btn-close">&times;</button>
-            </div>
-
-            <div class="guide-card-section">
-                <h4>🏛️ 1. Project Architecture</h4>
-                <p>
-                    <strong>Backend:</strong> FastAPI, SQLAlchemy 2.0 ORM, SQLite (local) / PostgreSQL (production), JWT security.<br>
-                    <strong>Machine Learning Engine:</strong> Scikit-Learn (Random Forest & Gradient Boosting Regressors), Prophet, Statsmodels (Holt-Winters).<br>
-                    <strong>Frontend:</strong> Responsive Glassmorphism Dashboard built with HTML5, CSS3, Vanilla ES6 JavaScript, and Chart.js.
-                </p>
-            </div>
-
-            <div class="guide-card-section">
-                <h4>📐 2. Mathematical Formulations</h4>
-                <ul>
-                    <li>
-                        <strong>Chronological Feature Matrix:</strong> Autoregressive Lags ($t-1, t-2, t-7, t-14$), Rolling Windows ($7d, 14d, 28d$ means & volatility), and Cyclical Trigonometric Calendar Signals ($\sin, \cos$ of Day-of-Week and Month).
-                    </li>
-                    <li>
-                        <strong>Out-of-Sample Holdout Metrics:</strong> Evaluated using $R^2$, $\text{MAE} = \frac{1}{n}\sum |y - \hat{y}|$, $\text{RMSE} = \sqrt{\frac{1}{n}\sum (y - \hat{y})^2}$, and $\text{MAPE}$.
-                    </li>
-                    <li>
-                        <strong>Inventory Safety Buffer (95% Service Level):</strong>
-                        <code>Buffer = ceil(1.65 * std_dev * sqrt(Horizon))</code>
-                    </li>
-                    <li>
-                        <strong>Net Purchase Reorder Equation:</strong>
-                        <code>Net Units to Buy = max(0, (Forecast Demand + Safety Buffer) - Current On-Hand Stock)</code>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="guide-card-section">
-                <h4>🎯 3. Live 4-Step Viva Demonstration Walkthrough</h4>
-                <ul>
-                    <li><strong>Step 1:</strong> Filter time range (<code>30D</code> $\to$ <code>90D</code>) to explain historical sales baseline, seasonal lift, and category revenue share.</li>
-                    <li><strong>Step 2:</strong> Toggle <code>🔮 ML Forecast</code> to showcase recursive forward demand forecasting with 95% confidence bands and the synthesized <strong>Written Executive Brief</strong>.</li>
-                    <li><strong>Step 3:</strong> In Module 3, adjust the holdout slider and click <code>🚀 Retrain ML Models</code> to show the model tournament and animated feature weights.</li>
-                    <li><strong>Step 4:</strong> In Module 4, highlight on-hand stock and edit a product's on-hand quantity inline (<code>✏️</code>) to demonstrate instant recalculation of net purchase orders!</li>
-                </ul>
-            </div>
-
-            <div class="modal-actions" style="justify-content:flex-end;">
-                <button id="btn-close-guide-footer" class="btn btn-primary">Close Guide</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Custom JS -->
-    <script src="/static/js/main.js?v=4"></script>
+    <script src="/static/js/main.js?v=5"></script>
 </body>
 </html>
